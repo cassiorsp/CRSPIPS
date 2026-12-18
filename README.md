@@ -2,16 +2,18 @@
 
 # 🛡️ CRSPIPS
 
-**Sistema de Prevenção de Intrusões para servidores Windows com IIS**
+**Sistema de Prevenção de Intrusões (IPS) para Windows Server e Windows 10/11, com ou sem IIS**
 
 Detecta ataques nos logs do seu servidor e bloqueia os atacantes automaticamente no Windows Firewall.
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
-![Windows Server](https://img.shields.io/badge/Windows%20Server-2016%2B-0078D4)
-![IIS](https://img.shields.io/badge/IIS-10-0078D4)
-![Licença GPL v3](https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-blue)
+![Windows](https://img.shields.io/badge/Windows-Server%202016%2B%20%7C%2010%20%7C%2011-0078D4)
+![IIS](https://img.shields.io/badge/IIS-opcional-0078D4)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
 Desenvolvido por **crsp.dev**
+
+![Dashboard do CRSPIPS](docs/imagens/dashboard.png)
 
 </div>
 
@@ -20,10 +22,15 @@ Desenvolvido por **crsp.dev**
 ## Índice
 
 - [O que é o CRSPIPS](#o-que-é-o-crspips)
+- [Telas do sistema](#telas-do-sistema)
+- [Qual instalação escolher](#qual-instalação-escolher)
+- [Teste em 10 minutos](#teste-em-10-minutos)
+- [Como fazer (guia por tarefa)](#como-fazer-guia-por-tarefa)
 - [Como funciona](#como-funciona)
 - [Funcionalidades](#funcionalidades)
 - [Requisitos](#requisitos)
-- [Instalação passo a passo](#instalação-passo-a-passo)
+- [Instalação com IIS](#instalação-com-iis)
+- [Instalação sem IIS](#instalação-sem-iis)
 - [Primeira configuração](#primeira-configuração)
 - [Listas negras](#listas-negras)
 - [Endpoints e IIS: desempenho dos sites](#endpoints-e-iis-desempenho-dos-sites)
@@ -55,6 +62,28 @@ O CRSPIPS fica de olho nisso por você:
 Ele começa em **modo simulação**: registra o que bloquearia, mas não bloqueia nada. Assim você confere por alguns dias,
 ajusta o que for preciso e só depois liga os bloqueios de verdade.
 
+## Telas do sistema
+
+> As imagens usam **dados de demonstração**: IPs reservados para documentação e sites fictícios.
+
+### Bloqueios: quem foi barrado, de onde e por quê
+
+![Tela de bloqueios](docs/imagens/bloqueios.png)
+
+### Regras de detecção: ligue, desligue e ajuste
+
+![Tela de regras de detecção](docs/imagens/regras.png)
+
+### Endpoints: desempenho e erros de cada rota
+
+![Tela de endpoints](docs/imagens/endpoints.png)
+
+### IIS: memória, CPU e acessos por site
+
+![Tela do IIS](docs/imagens/iis.png)
+
+---
+
 ## Como funciona
 
 ```
@@ -77,7 +106,7 @@ São duas partes:
 | Parte | O que faz | Onde roda |
 |---|---|---|
 | **Serviço CRSPIPS** | Lê os logs, detecta ataques e mexe no firewall | Serviço do Windows, como LocalSystem |
-| **Painel web** | Dashboard, monitor, endpoints e IIS, bloqueios, regras, listas e configurações | Site no IIS |
+| **Painel web** | Dashboard, monitor, endpoints e IIS, bloqueios, regras, listas e configurações | Site no IIS ou sozinho (servidor web embutido) |
 
 O painel **nunca** mexe no firewall diretamente. Ele só registra o que você quer, e o serviço aplica em até 2 segundos.
 Assim o site no IIS não precisa de permissão de administrador.
@@ -106,18 +135,122 @@ Assim o site no IIS não precisa de permissão de administrador.
 
 | Item | Detalhe |
 |---|---|
-| Sistema | Windows Server 2016 ou superior |
-| IIS | Instalado, com o **.NET 10 Hosting Bundle** e o recurso **WebSocket Protocol** (o painel usa WebSocket para atualizar as telas) |
+| Sistema | Windows Server 2016 ou superior, ou Windows 10/11. **Linux, macOS e contêineres não são suportados** (o bloqueio é feito no Windows Firewall) |
+| Permissão | Administrador do computador, para instalar |
+| Para compilar | [Git](https://git-scm.com) e [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| IIS | **Opcional.** Com ele, o painel roda como site e os ataques web são detectados pelos logs |
 | Firewall | Windows Firewall ligado, com a ação padrão de entrada **Bloquear** (é o padrão do Windows) |
-| Logs do IIS | Formato W3C (o padrão). Os campos `time-taken` e `sc-status` (padrão) alimentam as telas Endpoints e IIS |
 | Internet (saída HTTPS) | `download.maxmind.com`, `www.spamhaus.org`, `feeds.dshield.org` |
-| Conta MaxMind | Gratuita, para a geolocalização: [maxmind.com/en/geolite2/signup](https://www.maxmind.com/en/geolite2/signup) |
+| Conta MaxMind | Gratuita e opcional, para mostrar país e cidade: [maxmind.com/en/geolite2/signup](https://www.maxmind.com/en/geolite2/signup) |
+
+Para instalar o Git e o SDK pelo terminal:
+
+```powershell
+winget install Git.Git
+```
+
+```powershell
+winget install Microsoft.DotNet.SDK.10
+```
+
+Baixe o código (feche e abra o PowerShell depois de instalar as ferramentas acima):
+
+```powershell
+git clone https://github.com/cassiorsp/CRSPIPS.git
+```
+
+```powershell
+cd CRSPIPS
+```
 
 ---
 
-## Instalação passo a passo
+## Qual instalação escolher
 
-> Todos os comandos são para o **PowerShell aberto como administrador** no servidor.
+| Sua situação | Caminho |
+|---|---|
+| Só quero conhecer o sistema | [Teste em 10 minutos](#teste-em-10-minutos) |
+| Windows Server que já hospeda sites no IIS | [Instalação com IIS](#instalação-com-iis) |
+| Windows 10/11 e quero usar IIS | [Ative o IIS](#0-ative-o-iis-se-ainda-não-estiver-ativo) e siga a instalação com IIS |
+| Computador ou servidor **sem** IIS | [Instalação sem IIS](#instalação-sem-iis) |
+
+### O que funciona com e sem IIS
+
+| Recurso | Com IIS | Sem IIS |
+|---|:---:|:---:|
+| Proteção de RDP e SQL Server (eventos do Windows) | ✅ | ✅ |
+| Lista branca, listas negras, listas públicas e bloqueio manual | ✅ | ✅ |
+| Política de países | ✅ | ✅ |
+| Erros do HTTP.sys (HTTPERR) | ✅ | Só para programas que usam o HTTP.sys |
+| Detecção de ataques web e tela Endpoints | ✅ | Só com logs no [formato do IIS](#posso-proteger-nginx-apache-ou-outro-servidor-web) |
+| Tela IIS (sites e application pools) | ✅ | ❌ |
+
+---
+
+## Teste em 10 minutos
+
+Roda o painel em uma janela do PowerShell, sem IIS, sem serviço e **sem tocar no firewall**. Na pasta do código:
+
+```powershell
+$env:CRSPIPS__CaminhoBanco = "$env:TEMP\crspips-teste\crspips.db"
+```
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+```
+
+```powershell
+dotnet run --project src\CRSP.IPS.Web --no-launch-profile -- --urls http://127.0.0.1:5077
+```
+
+Abra <http://127.0.0.1:5077>, crie o administrador e navegue. O painel vai mostrar **motor offline**, porque o serviço
+que detecta e bloqueia não está rodando. Para encerrar, pressione `Ctrl+C`.
+
+---
+
+## Como fazer (guia por tarefa)
+
+| Quero… | Como |
+|---|---|
+| Criar o primeiro administrador | No próprio computador, abra o painel por `127.0.0.1` ([com IIS](#9-crie-o-primeiro-administrador), [sem IIS](#4-crie-o-administrador)) |
+| Nunca bloquear o meu IP | **Listas** → lista branca → adicionar ([detalhes](#-2-lista-branca-quem-nunca-pode-ser-bloqueado)) |
+| Mostrar país e cidade dos ataques | Cadastre a chave MaxMind em **Configurações** ([detalhes](#-3-geolocalização-país-cidade-e-provedor)) |
+| Começar a bloquear de verdade | Em **Configurações**, desligue o modo simulação ([detalhes](#-7-ligue-os-bloqueios)) |
+| Bloquear um IP agora | **Bloqueios** → **Bloquear IP** |
+| Desbloquear um IP | **Bloqueios** → marque o IP → **Desbloquear selecionados** |
+| Criar ou ajustar uma regra | **Regras de detecção** → **Nova regra** ou o ícone de lápis ([detalhes](#-4-revise-as-regras)) |
+| Permitir RDP só do Brasil | **Países** ([detalhes](#-5-política-de-países-recomendado-para-rdp)) |
+| Importar muitos IPs de uma vez | **Listas** → importar CSV ([detalhes](#importar-várias-faixas-por-csv-lista-negra-e-lista-branca)) |
+| Usar listas públicas de IPs maliciosos | **Listas** → listas externas ([detalhes](#listas-externas-atualizadas-todo-dia)) |
+| Gerar relatório | Botão **Exportar CSV** ([detalhes](#exportar-para-csv)) |
+| Dar acesso a outra pessoa | **Usuários** → novo usuário |
+| Testar se está detectando | Rode o [simulador de ataques](#simular-ataques-sem-precisar-de-um-ataque-real) |
+| Ver o que foi criado no firewall | [Regras no firewall](#ver-as-regras-criadas-no-firewall) |
+| Atualizar a versão | [Atualizando](#atualizando-para-uma-nova-versão) |
+| Voltar a entrar depois de me bloquear | [Emergência](#emergência-me-bloqueei) |
+| Remover tudo | [Desinstalação](#desinstalação) |
+
+---
+
+## Instalação com IIS
+
+> Todos os comandos são para o **PowerShell aberto como administrador** no servidor, dentro da pasta do código.
+
+### 0. Ative o IIS (se ainda não estiver ativo)
+
+No **Windows Server**:
+
+```powershell
+Install-WindowsFeature Web-Server, Web-WebSockets, Web-Mgmt-Console
+```
+
+No **Windows 10/11** (alguns recursos podem faltar na edição Home; nesse caso use a [instalação sem IIS](#instalação-sem-iis)):
+
+```powershell
+Enable-WindowsOptionalFeature -Online -All -FeatureName IIS-WebServerRole, IIS-WebSockets, IIS-ManagementConsole
+```
+
+Abra <http://localhost>: se aparecer a página do IIS, está ativo. Instale o IIS **antes** do Hosting Bundle (passo 2).
 
 ### 1. Defina os nomes usados na instalação
 
@@ -231,6 +364,101 @@ A partir daqui, use o endereço normal: `http://ips.suaempresa.com.br` (ou `http
 
 ---
 
+## Instalação sem IIS
+
+O painel tem servidor web embutido (Kestrel), então **não é preciso instalar outro programa**. Os executáveis abaixo
+já levam o .NET junto: o computador de destino não precisa de nada instalado. Use o PowerShell como administrador.
+
+### 1. Gere os arquivos
+
+```powershell
+$PastaWeb = "C:\CRSPIPS\painel"
+$PastaSvc = "C:\CRSPIPS\servico"
+$Dados    = "C:\ProgramData\CRSPIPS"
+```
+
+```powershell
+dotnet publish src\CRSP.IPS.Web -c Release -r win-x64 --self-contained -o $PastaWeb
+```
+
+```powershell
+dotnet publish src\CRSP.IPS.Worker -c Release -r win-x64 --self-contained -o $PastaSvc
+```
+
+Para instalar em outro computador, copie as duas pastas para os mesmos caminhos nele. Em Windows ARM, troque `win-x64` por `win-arm64`.
+
+### 2. Instale o serviço (detecta e bloqueia)
+
+```powershell
+New-Item -ItemType Directory -Force $Dados | Out-Null
+sc.exe create CRSPIPS binPath= "$PastaSvc\CRSPIPS.Worker.exe" start= delayed-auto obj= LocalSystem
+sc.exe failure CRSPIPS reset= 86400 actions= restart/5000/restart/5000/restart/30000
+sc.exe start CRSPIPS
+```
+
+### 3. Faça o painel iniciar junto com o Windows
+
+O painel roda por uma tarefa agendada, com uma conta sem privilégios (`SERVIÇO LOCAL`):
+
+```powershell
+icacls $Dados /grant "*S-1-5-19:(OI)(CI)M" /T
+```
+
+```powershell
+$acao      = New-ScheduledTaskAction -Execute "$PastaWeb\CRSPIPS.Web.exe" -Argument "--urls http://127.0.0.1:5077" -WorkingDirectory $PastaWeb
+$gatilho   = New-ScheduledTaskTrigger -AtStartup
+$conta     = New-ScheduledTaskPrincipal -UserId "NT AUTHORITY\LOCALSERVICE" -LogonType ServiceAccount
+$opcoes    = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName "CRSPIPS Painel" -Action $acao -Trigger $gatilho -Principal $conta -Settings $opcoes
+Start-ScheduledTask -TaskName "CRSPIPS Painel"
+```
+
+Não use `sc.exe create` para o painel: ele não é um serviço do Windows e o início falha com o erro 1053.
+
+### 4. Crie o administrador
+
+No próprio computador, abra <http://127.0.0.1:5077> e crie o usuário (mínimo de 10 caracteres, com letras e números).
+Depois siga a [Primeira configuração](#primeira-configuração).
+
+### 5. Acesso de outros computadores (opcional)
+
+Assim como foi instalado, o painel só responde no próprio computador. É o mais seguro: entre por Área de Trabalho Remota ou VPN
+e abra `http://127.0.0.1:5077`.
+
+Para publicar com HTTPS, coloque um proxy reverso na frente. Um exemplo é o [Caddy](https://caddyserver.com), que obtém o
+certificado sozinho (exige um domínio apontando para o computador e as portas 80 e 443 liberadas).
+
+> ⚠️ **Antes de ligar um proxy:** crie o administrador (passo 4). Sem o ajuste abaixo, o painel enxerga todo visitante
+> como `127.0.0.1`, e a proteção do primeiro acesso, a imunidade do IP do administrador e o limite de tentativas de
+> login deixam de distinguir quem é quem.
+
+```powershell
+[Environment]::SetEnvironmentVariable('ASPNETCORE_FORWARDEDHEADERS_ENABLED', 'true', 'Machine')
+```
+
+Essa variável vale para todos os aplicativos ASP.NET Core do computador. Só use com o painel escutando em `127.0.0.1`,
+como acima. Reinicie o computador e inicie o proxy:
+
+```powershell
+winget install CaddyServer.Caddy
+```
+
+```powershell
+caddy reverse-proxy --from ips.suaempresa.com.br --to 127.0.0.1:5077
+```
+
+Esse comando funciona enquanto a janela estiver aberta. Para deixá-lo permanente, veja a
+[documentação do Caddy sobre serviço no Windows](https://caddyserver.com/docs/running#windows-service).
+
+### Posso proteger nginx, Apache ou outro servidor web?
+
+Para RDP, SQL Server, listas e países, sim: nada disso depende do servidor web. Já a **leitura dos logs web** entende
+apenas o formato **W3C** como o do IIS: arquivos `u_ex*.log` com a linha `#Fields:` contendo ao menos `date`, `time`
+e `c-ip`. Os logs padrão do nginx, do Apache e do Caddy **não são lidos**. Se você gerar arquivos nesse formato,
+aponte a pasta deles em **Configurações** → *Pasta de logs do IIS*.
+
+---
+
 ## Primeira configuração
 
 Siga esta ordem no painel:
@@ -285,9 +513,9 @@ tempo todo: confira as **URLs mais atacadas** no Dashboard e acrescente ao padr�
 
 | Quero ignorar | URLs ignoradas |
 |---|---|
-| Só o POST da rota | `^POST /api/configuracao/empresa` |
-| A rota com qualquer método | `^/api/configuracao/empresa` |
-| Várias rotas | `^/api/configuracao/empresa\|^/favicon\.ico\|^/img/site\.webmanifest` |
+| Só o POST da rota | `^POST /api/exemplo/consulta` |
+| A rota com qualquer método | `^/api/exemplo/consulta` |
+| Várias rotas | `^/api/exemplo/consulta\|^/favicon\.ico\|^/img/site\.webmanifest` |
 
 O campo existe em todas as regras de Log IIS e HTTPERR e passa a valer em até 5 segundos (o serviço relê as regras a cada ciclo).
 
@@ -539,6 +767,9 @@ No painel:
 
 ## Atualizando para uma nova versão
 
+> Instalação **sem IIS**: pare com `sc.exe stop CRSPIPS` e `Stop-ScheduledTask -TaskName "CRSPIPS Painel"`, repita o
+> [passo 1](#1-gere-os-arquivos) e inicie os dois de novo.
+
 ```powershell
 sc.exe stop CRSPIPS
 & $AppCmd stop apppool /apppool.name:$Pool
@@ -602,6 +833,10 @@ sc.exe start CRSPIPS
 
 ## Desinstalação
 
+> Instalação **sem IIS**: rode `sc.exe stop CRSPIPS`, `sc.exe delete CRSPIPS` e
+> `Unregister-ScheduledTask -TaskName "CRSPIPS Painel" -Confirm:$false`, e apague `C:\CRSPIPS`.
+> As regras `CRSPIPS_*` do firewall continuam lá até serem removidas, como mostrado abaixo.
+
 ```powershell
 sc.exe stop CRSPIPS
 sc.exe delete CRSPIPS
@@ -630,4 +865,9 @@ CRSPIPS é desenvolvido e mantido por **crsp.dev**.
 Inspirado em projetos como IPBan, fail2ban, RdpGuard e FireMon. Geolocalização por MaxMind GeoLite2;
 listas públicas de Spamhaus, SANS DShield, IPsum, CINS Army e blocklist.de, cada uma com os próprios termos de uso.
 
-Distribuído sob a licença **GNU GPL v3**. Veja [`LICENSE.txt`](LICENSE.txt).
+Distribuído sob a licença **MIT**: pode usar, copiar, modificar e distribuir, inclusive comercialmente, mantendo o aviso
+de copyright. O software é fornecido **sem garantia**. Veja [`LICENSE.txt`](LICENSE.txt).
+
+Componentes de terceiros mantêm as próprias licenças: Bootstrap, Bootstrap Icons, flag-icons e Chart.js (MIT), fonte Inter
+(SIL OFL), bibliotecas da Microsoft (MIT) e MaxMind.GeoIP2 (Apache 2.0). As bases GeoLite2 e as listas públicas
+(Spamhaus, DShield e outras) têm termos de uso próprios, que você deve aceitar para usá-las.

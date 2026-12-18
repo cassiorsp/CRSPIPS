@@ -1548,8 +1548,8 @@
   <data name="URLs ignoradas (regex, opcional)" xml:space="preserve">
     <value>Ignored URLs (regex, optional)</value>
   </data>
-  <data name="Requisições que casam com esta expressão não contam para a regra. Ela é testada contra a URL (ex.: ^/api/configuracao/empresa, qualquer método) e contra &quot;MÉTODO URL&quot; (ex.: ^POST /api/configuracao/empresa, só o POST). Várias rotas: separe com | (ex.: ^/favicon\.ico|^/img/)." xml:space="preserve">
-    <value>Requests matching this expression do not count for the rule. It is tested against the URL (e.g. ^/api/configuracao/empresa, any method) and against "METHOD URL" (e.g. ^POST /api/configuracao/empresa, POST only). Several routes: separate with | (e.g. ^/favicon\.ico|^/img/).</value>
+  <data name="Requisições que casam com esta expressão não contam para a regra. Ela é testada contra a URL (ex.: ^/api/exemplo/consulta, qualquer método) e contra &quot;MÉTODO URL&quot; (ex.: ^POST /api/exemplo/consulta, só o POST). Várias rotas: separe com | (ex.: ^/favicon\.ico|^/img/)." xml:space="preserve">
+    <value>Requests matching this expression do not count for the rule. It is tested against the URL (e.g. ^/api/exemplo/consulta, any method) and against "METHOD URL" (e.g. ^POST /api/exemplo/consulta, POST only). Several routes: separate with | (e.g. ^/favicon\.ico|^/img/).</value>
   </data>
   <data name="Ignora:" xml:space="preserve">
     <value>Ignores:</value>

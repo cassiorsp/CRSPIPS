@@ -15,7 +15,7 @@ public class SitesERankingTestes
     private const string Campos =
         "#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken";
     private const string Linha =
-        "2026-09-23 14:05:09 10.0.0.5 GET /img/site.webmanifest - 443 - 200.195.250.42 Mozilla/5.0 - 404 0 2 15";
+        "2026-09-23 14:05:09 10.0.0.5 GET /img/site.webmanifest - 443 - 203.0.113.42 Mozilla/5.0 - 404 0 2 15";
 
     [Fact]
     public void Site_EResolvidoPelaPastaDoLogEPelaConfiguracaoDoIis()

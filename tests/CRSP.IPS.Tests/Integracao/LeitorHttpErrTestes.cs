@@ -32,7 +32,7 @@ public class LeitorHttpErrTestes
                 .Append("#Software: Microsoft HTTP API 2.0\r\n#Version: 1.0\r\n#Date: 2026-09-23 20:15:00\r\n")
                 .Append("#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri streamid sc-status s-siteid s-reason s-queuename\r\n");
             for (var i = 0; i < 25; i++)
-                conteudo.Append($"2026-09-23 20:15:{10 + i:D2} 8.231.218.211 5{i:D4} 10.0.0.5 443 HTTP/1.1 GET / - 403 - Forbidden - \r\n");
+                conteudo.Append($"2026-09-23 20:15:{10 + i:D2} 198.51.100.211 5{i:D4} 10.0.0.5 443 HTTP/1.1 GET / - 403 - Forbidden - \r\n");
             conteudo.Append("2026-09-23 20:15:40 198.51.100.9 51000 10.0.0.5 443 HTTP/1.1 GET / - - - Timer_ConnectionIdle - \r\n");
             await File.WriteAllTextAsync(Path.Combine(pasta, "httperr1.log"), conteudo.ToString());
 
@@ -42,7 +42,7 @@ public class LeitorHttpErrTestes
 
             var bloqueados = await ambiente.ExecutarAsync(p => p.GetRequiredService<ServicoDeteccao>().ProcessarAsync(eventos));
             Assert.Equal(1, bloqueados);
-            var bloqueio = await ambiente.ExecutarAsync(p => p.GetRequiredService<IRepositorioBloqueios>().ObterAtivoPorIpAsync("8.231.218.211"));
+            var bloqueio = await ambiente.ExecutarAsync(p => p.GetRequiredService<IRepositorioBloqueios>().ObterAtivoPorIpAsync("198.51.100.211"));
             Assert.Equal("Requisições malformadas (HTTPERR)", bloqueio!.Motivo);
 
             // Uma segunda leitura nao devolve as mesmas linhas.

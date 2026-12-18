@@ -69,8 +69,8 @@
                         {
                             <div class="col-12">
                                 <label class="form-label" for="urlsIgnoradas">@T["URLs ignoradas (regex, opcional)"]</label>
-                                <InputText id="urlsIgnoradas" class="form-control fonte-mono" placeholder="^POST /api/configuracao/empresa" @bind-Value="_dados.UrlsIgnoradas" />
-                                <div class="form-text">@T["Requisições que casam com esta expressão não contam para a regra. Ela é testada contra a URL (ex.: ^/api/configuracao/empresa, qualquer método) e contra \"MÉTODO URL\" (ex.: ^POST /api/configuracao/empresa, só o POST). Várias rotas: separe com | (ex.: ^/favicon\\.ico|^/img/)."]</div>
+                                <InputText id="urlsIgnoradas" class="form-control fonte-mono" placeholder="^POST /api/exemplo/consulta" @bind-Value="_dados.UrlsIgnoradas" />
+                                <div class="form-text">@T["Requisições que casam com esta expressão não contam para a regra. Ela é testada contra a URL (ex.: ^/api/exemplo/consulta, qualquer método) e contra \"MÉTODO URL\" (ex.: ^POST /api/exemplo/consulta, só o POST). Várias rotas: separe com | (ex.: ^/favicon\\.ico|^/img/)."]</div>
                                 <MensagemValidacao Para="() => _dados.UrlsIgnoradas" />
                             </div>
                         }

@@ -90,7 +90,7 @@ Fontes (IFonteEventos)           ServicoDeteccao                          Servic
 - **Regras** no modelo *jail*: fonte + critério (código HTTP, regex de URL, motivo HTTPERR, ID de evento) + limite em uma janela.
   As regex usam `RegexOptions.NonBacktracking` (tempo linear, sem timeout); padrões não suportados caem no motor tradicional.
   Regras web podem ter `UrlsIgnoradas` (regex testada contra a URL e contra "MÉTODO URL"): requisições que casam não
-  contam, ex.: `^POST /api/configuracao/empresa` para uma API que responde 404 como resposta de negócio.
+  contam, ex.: `^POST /api/exemplo/consulta` para uma API que responde 404 como resposta de negócio.
 - **Contagem em memória** (`ContadorJanelaDeslizante`): o banco recebe só amostras (até 20 por IP, regra e hora) e decisões.
 - **Punição progressiva** (`PoliticaProgressao`): cada reincidência dentro da janela sobe um nível na lista de tempos.
 - **Modo simulação**: bloqueios automáticos são registrados com `Simulado = true` e não vão para o firewall.
