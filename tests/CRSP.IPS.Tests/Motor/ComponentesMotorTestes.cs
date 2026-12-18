@@ -64,16 +64,16 @@ public class ComponentesMotorTestes
         EventoDetectado Evento(string metodo, string url) => new(ip, TipoFonte.LogIis, Base, metodo, url, 404);
 
         var soPost = RegraDeteccao.Criar("404", null, TipoFonte.LogIis, TipoCriterio.CodigoStatus, "404", 30, 60, true, Base,
-            urlsIgnoradas: "^POST /api/configuracao/empresa");
-        Assert.False(avaliador.Corresponde(soPost, Evento("POST", "/api/configuracao/empresa")));
-        Assert.False(avaliador.Corresponde(soPost, Evento("post", "/API/Configuracao/Empresa?id=3")));
-        Assert.True(avaliador.Corresponde(soPost, Evento("GET", "/api/configuracao/empresa")));
+            urlsIgnoradas: "^POST /api/exemplo/consulta");
+        Assert.False(avaliador.Corresponde(soPost, Evento("POST", "/api/exemplo/consulta")));
+        Assert.False(avaliador.Corresponde(soPost, Evento("post", "/API/Exemplo/Consulta?id=3")));
+        Assert.True(avaliador.Corresponde(soPost, Evento("GET", "/api/exemplo/consulta")));
         Assert.True(avaliador.Corresponde(soPost, Evento("POST", "/api/outra")));
 
         var rotaInteira = RegraDeteccao.Criar("404", null, TipoFonte.LogIis, TipoCriterio.CodigoStatus, "404", 30, 60, true, Base,
-            urlsIgnoradas: @"^/api/configuracao/empresa|^/favicon\.ico");
-        Assert.False(avaliador.Corresponde(rotaInteira, Evento("GET", "/api/configuracao/empresa")));
-        Assert.False(avaliador.Corresponde(rotaInteira, Evento("POST", "/api/configuracao/empresa")));
+            urlsIgnoradas: @"^/api/exemplo/consulta|^/favicon\.ico");
+        Assert.False(avaliador.Corresponde(rotaInteira, Evento("GET", "/api/exemplo/consulta")));
+        Assert.False(avaliador.Corresponde(rotaInteira, Evento("POST", "/api/exemplo/consulta")));
         Assert.False(avaliador.Corresponde(rotaInteira, Evento("GET", "/favicon.ico")));
         Assert.True(avaliador.Corresponde(rotaInteira, Evento("GET", "/wp-login.php")));
     }

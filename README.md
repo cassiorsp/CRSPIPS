@@ -513,9 +513,9 @@ tempo todo: confira as **URLs mais atacadas** no Dashboard e acrescente ao padr�
 
 | Quero ignorar | URLs ignoradas |
 |---|---|
-| Só o POST da rota | `^POST /api/configuracao/empresa` |
-| A rota com qualquer método | `^/api/configuracao/empresa` |
-| Várias rotas | `^/api/configuracao/empresa\|^/favicon\.ico\|^/img/site\.webmanifest` |
+| Só o POST da rota | `^POST /api/exemplo/consulta` |
+| A rota com qualquer método | `^/api/exemplo/consulta` |
+| Várias rotas | `^/api/exemplo/consulta\|^/favicon\.ico\|^/img/site\.webmanifest` |
 
 O campo existe em todas as regras de Log IIS e HTTPERR e passa a valer em até 5 segundos (o serviço relê as regras a cada ciclo).
 
